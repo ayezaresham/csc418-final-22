@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class App {
 
     private static final Calculator CALC = new Calculator();
+    private static final ScoreCalculator SCORE = new ScoreCalculator();
     private static final Map<String, AtomicLong> REQUESTS = new TreeMap<>();
 
     public static void main(String[] args) throws IOException {
@@ -26,7 +27,7 @@ public class App {
         server.createContext("/multiply", ex -> calc(ex, "multiply"));
         server.createContext("/divide", ex -> calc(ex, "divide"));
         server.createContext("/metrics", App::metrics);
-        // TODO (R1): add the /score endpoint with your personal formula
+        server.createContext("/score", App::score);
         server.start();
         System.out.println("ShopCalc running on port 8080");
     }
@@ -46,6 +47,17 @@ public class App {
             send(ex, path, 200, r + "\n");
         } catch (RuntimeException e) {
             send(ex, path, 400, "Error: " + e.getMessage() + "\n");
+        }
+    }
+
+    /** Personal formula (R1): a missing or non-numeric x gives HTTP 400. */
+    private static void score(HttpExchange ex) throws IOException {
+        try {
+            Map<String, String> q = query(ex.getRequestURI().getRawQuery());
+            int x = Integer.parseInt(q.get("x"));
+            send(ex, "/score", 200, SCORE.score(x) + "\n");
+        } catch (NumberFormatException e) {
+            send(ex, "/score", 400, "Error: x must be a whole number\n");
         }
     }
 
