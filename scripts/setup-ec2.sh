@@ -11,6 +11,16 @@ if [ ! -f /swapfile ]; then
     echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
+# Jenkins takes its node offline when /tmp has less than 1 GiB free. /tmp is
+# half of memory by default (955 MiB here), so give it 2 GiB, backed by swap.
+mkdir -p /etc/systemd/system/tmp.mount.d
+cat > /etc/systemd/system/tmp.mount.d/size.conf <<'EOF'
+[Mount]
+Options=mode=1777,strictatime,nosuid,nodev,size=2G,nr_inodes=1m
+EOF
+systemctl daemon-reload
+mount -o remount,size=2G /tmp
+
 # Java 21 runs Jenkins, Java 17 builds and tests the app.
 curl -fsSL -o /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/rpm-stable/jenkins.repo
 dnf install -y git fontconfig java-21-amazon-corretto-headless java-17-amazon-corretto-devel maven docker ansible
