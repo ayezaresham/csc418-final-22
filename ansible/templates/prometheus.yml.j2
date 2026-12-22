@@ -1,0 +1,14 @@
+# Managed by Ansible - edit the variables in monitoring.yml instead.
+global:
+  scrape_interval: {{ scrape_interval }}
+  evaluation_interval: {{ scrape_interval }}
+
+rule_files:
+  - /etc/prometheus/alert.rules.yml
+
+scrape_configs:
+{% for target in scrape_targets %}
+  - job_name: {{ target.job }}
+    static_configs:
+      - targets: ["{{ target.address }}"]
+{% endfor %}
