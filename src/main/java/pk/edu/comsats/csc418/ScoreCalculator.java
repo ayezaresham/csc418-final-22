@@ -6,7 +6,7 @@ package pk.edu.comsats.csc418;
  */
 public class ScoreCalculator {
 
-    static final int K = 6;
+    static final int K = 7;
     static final int C = 9;
 
     /** score(x) = x * K + C */
